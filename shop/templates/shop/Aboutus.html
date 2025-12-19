@@ -1,0 +1,220 @@
+{% extends 'shop/base/main.html' %}
+
+{% block title %}About Us{% endblock title %}
+
+{% block content %}
+{% load static %}
+
+<style>
+    body {
+        font-family: 'Cook', sans-serif;
+        color: #f5e7dd;
+        background: #1e1e1e;
+    }
+
+    .section-box {
+        padding: 60px 0;
+        animation: fadeIn 1s ease-in;
+        margin: 0;
+    }
+
+    .about-section {
+        background: #2c2c2c;
+        color: #f2e3d5;
+        text-align: center;
+        padding: 70px 30px;
+    }
+
+    .about-section h1 {
+        font-size: 40px;
+        font-weight: bold;
+        text-transform: uppercase;
+        color: #ffb07c;
+    }
+
+    .about-section p {
+        font-size: 17px;
+        max-width: 500px;
+        margin: 15px auto;
+        line-height: 1.7;
+    }
+
+    .mission-vision {
+        background: #3a2f2a;
+        color: #f7e9dd;
+    }
+
+    .mission-vision h2,
+    .mission-vision h4 {
+        color: #ffb48a;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    .mission-vision p {
+        font-size: 16px;
+        line-height: 1.6;
+        text-align: center;
+    }
+
+    .mv-img {
+        width: 180px;
+        height: 180px;
+        object-fit: contain;
+        margin-bottom: 20px;
+        padding: 10px;
+        background: #ffffff10;
+        border-radius: 20px;
+        transition: 0.4s;
+    }
+
+    .mv-img:hover {
+        transform: scale(1.08);
+    }
+
+    .mission-vision h3 {
+        color: #ffd7b3;
+        font-weight: bold;
+    }
+
+    .team-section {
+        background: #4a3b35;
+        text-align: center;
+        color: #ffeede;
+    }
+
+    .team-section h2 {
+        color: #ffb693;
+        text-transform: uppercase;
+        font-weight: bold;
+        margin-bottom: 40px;
+    }
+
+    .team-card {
+        background: #ffffff;
+        border-radius: 20px;
+        overflow: hidden;
+        padding: 20px;
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+        animation: floatUp 1s ease-in;
+    }
+
+    .team-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(255, 195, 150, 0.3);
+    }
+
+    .team-img {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 15px;
+        border: 4px solid #ffb890;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .team-name {
+        font-size: 20px;
+        font-weight: bold;
+        color: #2b1d18;
+    }
+
+    .team-role {
+        font-size: 15px;
+        opacity: 0.8;
+        color: #4b352c;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+</style>
+
+
+<section class="section-box about-section">
+    <h1>About Us</h1>
+    <p>
+        Welcome to our healthy food community! We are dedicated to providing delicious, nutritious,
+        and natural food products that help you live a healthier lifestyle. Our goal is to promote
+        wellness through quality ingredients and mindful eating.
+    </p>
+</section>
+
+<section class="mission-vision section-box">
+    <div class="container">
+        <h2 class="text-center">Our Mission & Vision</h2>
+        <div class="section-divider"></div>
+
+        <div class="row align-items-center mt-5">
+
+
+            <div class="col-md-6 text-center mb-4">
+                <img src="{% static 'images/hamper.webp' %}" class="mv-img" alt="Mission">
+                <h3 class="mt-3">Our Mission</h3>
+                <p>
+                    To provide high-quality products that bring comfort, elegance, and reliability to every customer.
+                    We aim to deliver the best shopping experience through trust, innovation, and customer-first
+                    service.
+                </p>
+            </div>
+
+            <div class="col-md-6 text-center mb-4">
+                <img src="{% static 'images/gift-hamper.webp' %}" class="mv-img" alt="Vision">
+                <h3 class="mt-3">Our Vision</h3>
+                <p>
+                    To provide high-quality products that bring comfort, elegance, and reliability to every customer.
+                    We aim to deliver the best shopping experience through trust, innovation, and customer-first
+                    service.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<section class="section-box team-section">
+    <div class="container">
+        <h2>Meet Our Team</h2>
+
+        <div class="row">
+
+           
+            <div class="col-md-4 mb-4">
+                <div class="team-card">
+                    <img src="{% static 'images/team 1.avif' %}" alt="Jane Doe" class="team-img">
+                    <h5 class="team-name">Jane Doe</h5>
+                    <p class="team-role">Founder & CEO</p>
+                </div>
+            </div>
+
+      
+            <div class="col-md-4 mb-4">
+                <div class="team-card">
+                    <img src="{% static 'images/team 2.avif' %}" alt="John Smith" class="team-img">
+                    <h5 class="team-name">Sarah Lee</h5>
+                    <p class="team-role">Nutrition Expert</p>
+                </div>
+            </div>
+
+            
+            <div class="col-md-4 mb-4">
+                <div class="team-card">
+                    <img src="{% static 'images/team 3.avif' %}" alt="Sarah Lee" class="team-img">
+                    <h5 class="team-name">John Smith</h5>
+                    <p class="team-role">Operations Manager</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock content %}

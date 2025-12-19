@@ -1,0 +1,240 @@
+{% extends 'shop/base/main.html' %}
+
+{% block title %}{{ category_name }} Products{% endblock title %}
+
+{% block content %}
+<style>
+    body {
+        background-color: #1e1e1e; 
+        color: #f5e7dd;
+        font-family: 'Cook', sans-serif;
+    }
+
+    .category-img,
+    .product-img {
+        width: 100%;
+        object-fit: cover;
+        object-position: center;
+        border-radius: 5px;
+        transition: transform 0.4s ease, filter 0.5s ease;
+    }
+
+    .category-img {
+        height: 300px;
+    }
+
+    .product-img {
+        height: 250px;
+        filter: blur(1.5px);
+    }
+
+    .card {
+        background: #2c2c2c;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        border-radius: 10px;
+        overflow: hidden;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeUp 0.8s ease forwards;
+    }
+
+    .card:hover .category-img {
+        transform: scale(1.05);
+    }
+
+    @keyframes fadeUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .product-card {
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.5s ease, box-shadow 0.5s ease;
+    }
+
+    .product-card:hover .product-img {
+        filter: blur(0);
+    }
+
+    .product-card:hover {
+        transform: none;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .product-name {
+        color: #ffb07c; /* visible color */
+        transition: transform 0.3s ease, color 0.3s ease;
+    }
+
+    .product-card:hover .product-name {
+        transform: scale(1.05) translateY(-5px);
+        color: #ffd7b3;
+    }
+
+    .product-price {
+        color: #f5e7dd;
+        font-weight: bold;
+    }
+
+    h1.category-heading {
+        color: #ffb07c; 
+        font-size: 2rem;
+        text-align: center;
+        margin-top: 80px;
+    }
+
+    .cart-sidebar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 300px;
+        height: 80%;
+        background-color: #3a2f2a;
+        padding: 20px;
+        box-shadow: -4px 0 10px rgba(0, 0, 0, 0.2);
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        z-index: 999;
+    }
+
+    .cart-sidebar.show {
+        transform: translateX(0);
+    }
+
+    #cart-items-container {
+        flex: 1;
+        overflow-y: auto;
+        margin-bottom: 10px;
+    }
+
+    .cart-subtitle {
+        color: #ffb07c; 
+    }
+</style>
+
+<section class="section-box">
+    <div class="container">
+        <h1 class="category-heading">{{ category_name }} Products</h1>
+        <hr style="border-color:#ffd7b3;">
+        <div class="row g-3">
+            {% for item in products %}
+            <div class="col-md-4 col-lg-3">
+                <div class="card my-3 product-card">
+                    <img src="{{ item.product_image.url }}" class="card-img-top product-img" alt="{{ item.name }}">
+                    <div class="card-body text-center">
+                        <a href="{% url 'productdetails' item.category.name item.name %}">
+                            <h5 class="product-name">{{ item.name }}</h5>
+                            <p class="product-price">
+                                <span class="float-start"><s>Rs.{{ item.original_price }}</s></span>
+                                <span class="float-end">Rs.{{ item.selling_price }}</span>
+                            </p>
+                        </a>
+                        <button class="btn btn-success add-to-cart w-100 mt-2"
+                            data-name="{{ item.name }}" data-price="{{ item.selling_price }}"
+                            data-image="{{ item.product_image.url }}">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p>No products found in this category.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<div id="cart-box" class="cart-sidebar">
+    <h3 class="text-center cart-subtitle fw-bold mb-3">Cart Details</h3>
+    <div id="cart-items-container">
+        <div id="cart-items"></div>
+    </div>
+    <hr style="border-color:#ffd7b3;">
+    <h5>Total: Rs.<span id="cart-total">0</span></h5>
+    <button id="payBtn" class="btn btn-success mt-3 w-100" style="display:none;">Pay</button>
+    <button id="closeBtn" class="btn btn-danger mt-3 w-100">Close</button>
+</div>
+
+<script>
+    const cartBox = document.getElementById("cart-box");
+    const cartItems = document.getElementById("cart-items");
+    const payBtn = document.getElementById("payBtn");
+    const closeBtn = document.getElementById("closeBtn");
+
+    let cart = [];
+
+    function renderCart() {
+        if (cart.length === 0) {
+            cartBox.classList.remove('show');
+            payBtn.style.display = "none";
+            return;
+        }
+
+        cartBox.classList.add('show');
+        payBtn.style.display = "block";
+
+        cartItems.innerHTML = '';
+        cart.forEach((item, index) => {
+            const total = item.price * item.qty;
+            const div = document.createElement('div');
+            div.classList.add('mb-3', 'text-center');
+            div.innerHTML = `
+            <img src="${item.image}" width="100px" height="100px" style="object-fit:cover; border-radius:5px; margin-bottom:8px;">
+            <div style="flex:1;">
+                <strong>${item.name}</strong> <br>
+                Price: Rs.${item.price} <br>
+                Quantity: ${item.qty} <br>
+                Subtotal: Rs.${total} 
+            </div>
+            <div class="d-flex justify-content-center align-items-center mb-1">
+                <button onclick="changeQty(${index}, -1)">-</button>
+                <span style="margin:0 8px">${item.qty}</span>
+                <button onclick="changeQty(${index}, 1)">+</button>
+            </div>
+        `;
+            cartItems.appendChild(div);
+        });
+
+        const totalAmount = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+        document.getElementById("cart-total").innerText = totalAmount;
+    }
+
+    function changeQty(index, delta) {
+        cart[index].qty += delta;
+        if (cart[index].qty < 1) cart[index].qty = 1;
+        renderCart();
+    }
+
+    document.querySelectorAll(".add-to-cart").forEach(btn => {
+        btn.onclick = function () {
+            const name = this.dataset.name;
+            const price = parseFloat(this.dataset.price);
+            const image = this.dataset.image;
+
+            const existing = cart.find(item => item.name === name);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ name, price, image, qty: 1 });
+            }
+            renderCart();
+        }
+    });
+
+    payBtn.onclick = () => {
+        alert("Paid Successfully!");
+        cart = [];
+        renderCart();
+    }
+
+    closeBtn.onclick = () => {
+        cartBox.classList.remove('show');
+    };
+</script>
+
+{% endblock content %}
